@@ -2512,19 +2512,25 @@
       if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       document.querySelectorAll('[data-tilt]').forEach(function (el) {
-        el.addEventListener('pointermove', function (e) {
+        // نسمع pointermove و mousemove بجوج: الفأرة الحقيقية كتطلقهم بجوج،
+        // والمتصفحات/الأدوات اللي كتحرك الفأرة برمجيا كتطلق غير mousemove
+        function onMove(e) {
           var r = el.getBoundingClientRect();
           var px = (e.clientX - r.left) / r.width - 0.5;
           var py = (e.clientY - r.top) / r.height - 0.5;
           el.style.willChange = 'transform';
           el.style.transition = 'transform .12s ease-out, box-shadow .3s ease';
           el.style.transform = 'perspective(900px) rotateY(' + (px * 14).toFixed(1) + 'deg) rotateX(' + (-py * 14).toFixed(1) + 'deg) translateY(-4px)';
-        });
-        el.addEventListener('pointerleave', function () {
+        }
+        function onLeave() {
           el.style.transition = 'transform .35s ease, box-shadow .35s ease';
           el.style.transform = '';
           setTimeout(function () { el.style.transition = ''; el.style.willChange = ''; }, 400);
-        });
+        }
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('mousemove', onMove);
+        el.addEventListener('pointerleave', onLeave);
+        el.addEventListener('mouseleave', onLeave);
       });
     })();
 </script>
