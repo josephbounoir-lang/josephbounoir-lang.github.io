@@ -339,33 +339,54 @@
       gap: 16px;
     }
 
+    /* البطاقات الثلاث فنفس الصف: نفس الارتفاع، والروابط مصطفة لتحت */
     .guide-card {
       background: var(--card);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 2px 10px rgba(46, 42, 38, 0.08);
       text-align: left;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
-    .guide-card img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .guide-card img { width: 100%; height: 170px; object-fit: cover; display: block; flex: none; }
 
-    .guide-card .gc-body { padding: 18px 20px 20px; }
+    .guide-card .gc-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
 
     .guide-card h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink); }
 
     .guide-card p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
 
-    .guide-card .gc-price { color: var(--terra); font-weight: 800; font-size: 1.05rem; }
+    /* سطر الثمن محجوز ديما بنفس الارتفاع — حتى البطاقة اللي ما فيها ثمن
+       (Petit taxi) كتحافظ على نفس الإيقاع ديال جوج لخرين */
+    .guide-card .gc-price {
+      color: var(--terra);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: block;
+      min-height: 1.6em;
+    }
 
     .guide-card a.gc-link {
       display: inline-block;
-      margin-top: 10px;
+      align-self: flex-start;
+      margin-top: auto;
+      padding-top: 12px;
       font-weight: 700;
       min-height: 36px;
-      padding-top: 6px;
     }
 
-    section, .book-group { scroll-margin-top: 14px; }
+    /* هامش التمرير للأقسام: خاصو يفوت ارتفاع الإطار الثابت الفوقاني
+       (شريط التنقّل ~48px + شريط الزليج 30px + الحافة الذهبية 2px)
+       باش روس الأقسام والبطاقات ما يتغطاوش تحت الإطار ملي كيتوصّل ليهم برابط */
+    section, .book-group { scroll-margin-top: 96px; }
 
     /* ---------- قسم الكتب: شبكة حسب الفئات — قابلة للتوسع ----------
        لإضافة كتاب جديد: انسخ بطاقة <article class="book"> وحدة،
@@ -645,6 +666,41 @@
       min-height: 48px;
     }
 
+    /* ---------- تنبيه "غير متوافر": كيطلع ملي كيتكليكا على مدينة بلا صفحة خاصة ---------- */
+    .unavail-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 120px;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--bar);
+      color: var(--bar-ink);
+      border-radius: 14px;
+      padding: 16px 26px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(20, 15, 10, 0.35);
+      font-size: 1.15rem;
+      font-weight: 700;
+      max-width: calc(100vw - 32px);
+    }
+
+    .unavail-toast .ut-emoji { font-size: 1.9rem; line-height: 1; }
+
+    .unavail-toast .ut-text { font-family: "Amiri", serif; white-space: nowrap; }
+
+    .unavail-toast.show { animation: toast-in 0.3s ease both; }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .unavail-toast.show { animation: none; }
+    }
+
     /* ---------- الشريط السفلي المتحرك — سلس وبدون توقف ---------- */
     .ticker {
       position: fixed;
@@ -877,12 +933,21 @@
     .topnav a.navlink:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
     .topnav a.navlink:active { background: rgba(255, 255, 255, 0.24); }
 
-    /* ---------- نقش الزليج (SVG خفيف، بلا صور خارجية) ---------- */
+    /* ---------- نقش الزليج (SVG خفيف، بلا صور خارجية) ----------
+       البلاطة الأصلية 52×52 والنجمة كاملة وسطها: كنصغّرو البلاطة لـ 30px
+       وكنخليو ارتفاع الشريط 30px، فالنجمة كتبان كاملة وما كتتقطعش */
     .zellige {
-      height: 26px;
+      height: 30px;
       background-color: var(--green-deep);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.5'%3E%3Cpath d='M26 4 L32 20 L48 26 L32 32 L26 48 L20 32 L4 26 L20 20 Z'/%3E%3Ccircle cx='26' cy='26' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 52px 52px;
+      background-size: 30px 30px;
+      background-position: center top;
+    }
+
+    /* شريط الزليج تحت التنقّل: حافة ذهبية سفلية كتربط الإطار كامل
+       (التنقّل + الشريط) فوحدة وحدة متناسقة */
+    .topnav .zellige {
+      border-bottom: 2px solid var(--gold);
     }
 
     .zellige.light {
@@ -1131,6 +1196,10 @@
       .topnav-inner { flex-wrap: wrap; overflow-x: visible; padding: 6px 12px; }
       .topnav .brand { border-right: 0; width: 100%; padding: 6px 0 0; min-height: 36px; }
       .topnav a.navlink { min-height: 40px; padding: 6px 8px; }
+
+      /* في الهاتف التنقّل كيلتف على سطرين، فالإطار الفوقاني كيطوال:
+         كنزيدو هامش التمرير بنفس المنطق باش ما يتغطى حتى رأس قسم */
+      section, .book-group { scroll-margin-top: 150px; }
 
       /* زر الشراء في الهاتف: شريط كامل العرض ملتصق بأسفل الشاشة فوق الشريط المتحرك مباشرة،
          فلا يطفو فوق نص البطاقات أثناء التمرير */
@@ -1418,7 +1487,7 @@
             <div class="card-emoji" aria-hidden="true">🏙️</div>
             <h3>Casablanca</h3>
             <p class="card-note">Morocco's biggest city. Its taxi, tram and train prices are already in the guide.</p>
-            <a class="card-link" href="https://payhip.com/b/54JG3">See Casablanca in the guide →</a>
+            <a class="card-link" href="https://payhip.com/b/54JG3" data-unavailable>See Casablanca in the guide →</a>
           </article>
 
           <article class="card">
@@ -1426,7 +1495,7 @@
             <div class="card-emoji" aria-hidden="true">🕌</div>
             <h3>Fes</h3>
             <p class="card-note">The oldest medina in the country. Its prices are already in the guide.</p>
-            <a class="card-link" href="https://payhip.com/b/54JG3">See Fes in the guide →</a>
+            <a class="card-link" href="https://payhip.com/b/54JG3" data-unavailable>See Fes in the guide →</a>
           </article>
 
           <article class="card">
@@ -1434,7 +1503,7 @@
             <div class="card-emoji" aria-hidden="true">⛵</div>
             <h3>Essaouira</h3>
             <p class="card-note">The windy coastal town. Getting there — and what it costs — is in the guide.</p>
-            <a class="card-link" href="https://payhip.com/b/54JG3">See Essaouira in the guide →</a>
+            <a class="card-link" href="https://payhip.com/b/54JG3" data-unavailable>See Essaouira in the guide →</a>
           </article>
         </div>
       </section>
@@ -2139,6 +2208,12 @@
     </main>
   </div>
 
+  <!-- تنبيه "غير متوافر": مخفي حتى يتكليكا على بطاقة مدينة بلا صفحة (الدار البيضاء، فاس، الصويرة) -->
+  <div class="unavail-toast" id="unavail-toast" role="status" aria-live="polite" hidden>
+    <span class="ut-emoji" aria-hidden="true">😟</span>
+    <span class="ut-text" lang="en">Not available</span>
+  </div>
+
   <!-- زر ذهبي ثابت يبقى ظاهرا أثناء التمرير — بدّل رابط Payhip هنا إذا تغيّر -->
   <a class="btn-gold sticky-buy" href="https://payhip.com/YoussefBounoir">Buy on Payhip</a>
 
@@ -2349,6 +2424,32 @@
           if (group === "when") when = chip.getAttribute("data-when");
           else bags = chip.getAttribute("data-bags");
           render();
+        });
+      });
+    })();
+
+    // ---------- تنبيه "غير متوافر" ----------
+    // بطاقات المدن اللي مازال ما عندهاش صفحة خاصة (الدار البيضاء، فاس، الصويرة)
+    // عندها data-unavailable: الكليك عليها كيطلع التنبيه وما كيمشي لحتى بلاصة
+    (function () {
+      var toast = document.getElementById("unavail-toast");
+      if (!toast) return;
+      var timer = null;
+      function showToast() {
+        toast.hidden = false;
+        toast.classList.remove("show");
+        void toast.offsetWidth; // إعادة تشغيل الحركة عند كل كليك
+        toast.classList.add("show");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          toast.classList.remove("show");
+          toast.hidden = true;
+        }, 2600);
+      }
+      document.querySelectorAll("[data-unavailable]").forEach(function (link) {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          showToast();
         });
       });
     })();
